@@ -22,10 +22,7 @@ class MainActivity : Activity() {
     }
 }
 
-private class ArcadeGameView : View(thisContext()) {
-    companion object {
-        private fun thisContext(): android.content.Context = throw IllegalStateException("Use constructor context")
-    }
+private class ArcadeGameView(context: android.content.Context) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val handler = Handler(Looper.getMainLooper())
     private var w = 1f
@@ -53,7 +50,7 @@ private class ArcadeGameView : View(thisContext()) {
         }
     }
 
-    constructor(context: android.content.Context) : super(context) {
+    init {
         setLayerType(View.LAYER_TYPE_SOFTWARE, null)
         handler.post(tick)
     }

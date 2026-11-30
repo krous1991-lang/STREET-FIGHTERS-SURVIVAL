@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101923"><title>Street Fighters: Survival</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:#fff;font-family:Arial,sans-serif;touch-action:none}canvas{display:block;width:100vw;height:100dvh;background:#101923}.hint{position:fixed;top:8px;left:0;right:0;text-align:center;font-size:11px;color:#c9e8a0;pointer-events:none}
+</style></head><body><canvas id="game"></canvas><div class="hint">MOVE ◀ ▶ &nbsp; JUMP &nbsp; HIT</div>
+<script>
+const c=document.getElementById('game'),g=c.getContext('2d');let W,H,dpr,px=.23,py=0,enemy=.73,hp=100,score=0,ehp=3,attack=0,left=false,right=false,jump=false,flash=0;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+function box(x,y,w,h,col,r=0){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function fighter(x,y,col,boss=false){let s=Math.min(W/800,H/420);g.save();g.translate(x,y);g.scale(s,s);box(-16,-65,32,40,col,7);g.fillStyle='#e7b88d';g.beginPath();g.arc(0,-77,14,0,7);g.fill();box(-14,-91,28,6,'#27211e',3);box(-23,-28,16,30,'#263448',5);box(7,-28,16,30,'#263448',5);box(-32,-58,13,22,col,5);box(19,-58,13,22,col,5);if(boss){g.fillStyle='#ffe66d';g.font='bold 18px Arial';g.fillText('!',-4,-101)}g.restore()}
+function draw(){let s=Math.min(W/800,H/420),floor=H*.77;g.clearRect(0,0,W,H);let grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#172638');grad.addColorStop(1,'#27313a');g.fillStyle=grad;g.fillRect(0,0,W,H);
+for(let i=0;i<8;i++){let x=i*W/7;box(x,H*.14,W*.08,H*.62,i%2?'#253847':'#1d3342');for(let j=0;j<3;j++)box(x+8,H*(.22+j*.14),W*.045,H*.055,'#587078',3)}
+box(0,floor,W,H-floor,'#41474a');for(let i=0;i<16;i++)box(i*W/15,floor+H*.15, W*.035,4,'#a1a184',2);
+g.fillStyle='#fff';g.font='bold '+Math.max(14,H*.035)+'px Arial';g.fillText('STREET FIGHTERS: SURVIVAL',18,34);g.fillStyle='#caff78';g.fillText('SCORE '+score,W-145,34);box(18,45,145,12,'#51575a',6);box(18,45,145*hp/100,12,'#8ee65a',6);
+let base=floor+5;fighter(px*W,base- (jump?H*.13:0),'#3cbd83');if(ehp>0)fighter(enemy*W,base,'#d46c51',true);
+if(attack>0){box(px*W+(enemy>px?18:-75),base-55,65,10,'#d7ff70',5);attack--}
+if(flash>0){g.fillStyle='#d9ff9b';g.font='bold 20px Arial';g.fillText(flash===1?'K.O. +100':'NICE HIT!',W*.43,H*.23);flash--}
+const controls=[{x:.04,w:.15,t:'◀'},{x:.205,w:.15,t:'▶'},{x:.70,w:.13,t:'JUMP'},{x:.85,w:.13,t:'HIT'}];controls.forEach(a=>{box(W*a.x,H*.84,W*a.w,H*.13,'#263d4bcc',12);g.strokeStyle='#c5f56a';g.lineWidth=2;g.strokeRect(W*a.x,H*.84,W*a.w,H*.13);g.fillStyle='white';g.font='bold '+Math.max(13,H*.03)+'px Arial';g.textAlign='center';g.fillText(a.t,W*(a.x+a.w/2),H*.92)});g.textAlign='left'}
+function loop(){if(left)px=Math.max(.06,px-.009);if(right)px=Math.min(.94,px+.009);if(attack>0&&Math.abs(enemy-px)<.22&&ehp>0){ehp--;attack=0;if(ehp<=0){score+=100;ehp=3;enemy=.76;flash=50}}if(ehp>0&&Math.abs(enemy-px)<.09&&Math.random()<.012)hp=Math.max(0,hp-5);if(hp<=0){left=right=false}draw();requestAnimationFrame(loop)}loop();
+function down(x,y){let a=x/W,b=y/H;if(b>.80&&a<.19)left=true;else if(b>.80&&a<.38)right=true;else if(b>.80&&a>.68&&a<.84){jump=true;setTimeout(()=>jump=false,380)}else if(b>.78&&a>.84){attack=10}}
+c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);down(e.clientX,e.clientY)});c.addEventListener('pointerup',()=>{left=right=false});c.addEventListener('pointercancel',()=>{left=right=false});
+</script></body></html>

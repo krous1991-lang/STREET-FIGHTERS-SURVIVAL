@@ -1,4 +1,5 @@
 name: Publish browser game
+# Re-run deployment after enabling GitHub Pages Actions source
 on:
   push:
     branches: [main]
